@@ -767,6 +767,112 @@ html, body {
   animation:blobMorph 5s ease-in-out infinite, blobGlow 2.8s ease-in-out infinite !important;
 }
 
+/* ═══ CHAT ASSISTENTE ═══════════════════════════════════════ */
+#wga-chat-fab {
+  position:fixed;
+  right:16px;
+  bottom:calc(72px + env(safe-area-inset-bottom) + 16px);
+  width:56px; height:56px;
+  border-radius:50%;
+  background:var(--orange);
+  box-shadow:0 6px 24px var(--orange-glow);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  z-index:95;
+  transition:transform .15s;
+}
+#wga-chat-fab:active { transform:scale(0.92); }
+#wga-chat-fab.hide { display:none; }
+
+#wga-chat-panel {
+  position:fixed;
+  right:16px;
+  bottom:calc(72px + env(safe-area-inset-bottom) + 16px);
+  width:min(340px, calc(100vw - 32px));
+  height:min(480px, calc(100vh - 160px));
+  background:rgba(8,20,32,0.94);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--glass-border);
+  border-radius:20px;
+  box-shadow:0 12px 40px rgba(0,0,0,0.45);
+  display:none;
+  flex-direction:column;
+  overflow:hidden;
+  z-index:96;
+}
+#wga-chat-panel.open { display:flex; }
+
+.wga-chat-head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px;
+  background:rgba(255,255,255,0.06);
+  border-bottom:1px solid var(--glass-border);
+  flex-shrink:0;
+}
+.wga-chat-head-left { display:flex; align-items:center; gap:10px; }
+.wga-chat-avatar {
+  width:32px; height:32px;
+  border-radius:50%;
+  background:var(--teal);
+  color:#0a2a3a;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:800;
+  flex-shrink:0;
+  overflow:hidden;
+}
+.wga-chat-avatar img { width:100%; height:100%; object-fit:cover; }
+.wga-chat-head-title { font-size:14px; font-weight:800; color:var(--text-white); }
+.wga-chat-close { cursor:pointer; color:var(--text-dim); font-size:18px; padding:4px 8px; line-height:1; }
+
+.wga-chat-messages {
+  flex:1;
+  overflow-y:auto;
+  padding:14px 16px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.wga-chat-msg {
+  max-width:85%;
+  padding:10px 14px;
+  border-radius:14px;
+  font-size:13px;
+  line-height:1.45;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+.wga-chat-msg.bot { align-self:flex-start; background:var(--glass-bg); color:var(--text-white); border:1px solid var(--glass-border); border-bottom-left-radius:4px; }
+.wga-chat-msg.user { align-self:flex-end; background:var(--orange); color:#fff; border-bottom-right-radius:4px; }
+.wga-chat-msg.typing { opacity:.6; font-style:italic; }
+
+.wga-chat-input-row {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 12px;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--glass-border);
+  background:rgba(255,255,255,0.04);
+  flex-shrink:0;
+}
+.wga-chat-input-row input {
+  flex:1;
+  background:rgba(255,255,255,0.08);
+  border:1px solid var(--glass-border);
+  border-radius:20px;
+  padding:10px 14px;
+  color:#fff;
+  font-size:13px;
+  font-family:'Nunito',sans-serif;
+}
+.wga-chat-input-row input::placeholder { color:var(--text-dim); }
+.wga-chat-input-row button {
+  width:36px; height:36px;
+  border-radius:50%;
+  background:var(--teal);
+  border:none;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+  cursor:pointer;
+}
+
 </style>
 </head>
 <body>
@@ -782,7 +888,7 @@ html, body {
   <div class="top-bar">
     <div class="logo-glass">
       <div class="logo-dot">
-        <img src="data:image/jpeg;base64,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" alt="Welcome Golfo Aranci" style="width:100%;height:100%;object-fit:cover;" />
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAIAAAAiOjnJAAAd5UlEQVR42u2deXxTVdrHz703Nzd70qRt0jZtuu8tpa0sFQREcON1ZJnRUdBXZRR9eUUHl1FxxmVm1MFlFnT0MyMqODozKIqOyCb70lKgpS1t6Z4maZNm3/d73z+QvkCTkJY0TdPz+wuam5t7b755zjnPeRaEoigABRVpofARQEGwoCBYUBAsKCgIFhQECwqCBQUFwYKCYEFBsKCgIFhQECwoCBYUFAQLCoIFBcGCgoJgQUGwoCBYUFAQLCgIFhQECwoKggUFwYKCYEFBQbCgIFhQECwoKAgWFAQLCoIFBQXBgoJgQUGwoKDGIBp8BMPyUVSfzSm3OeV2p9LhMri9erfH4Pa6SdLh8w8fxsVpBIoKCVxE4EKCLmMzZRyGjM1MZzMR+BAvCpnKNUh9FNVksJ7QGRsMlhajrc1sY2CojM3MYDNkHKaQoAvpuIjAaSjCx3EEAQAAH0nZfD63n9S7vQaPV+vy9Nud/XZnn81JQ5BiAbdMwKkS8WclCQr5HASCNaXUZrbtGdDtGdDV6UxcnDYrSVAt4pcKuKUCThqLMbZzkhTVZ3e2GK3NJtspnfmEzogCZK5YuDg18ebUROlYTwvBmgRqNFi2ydXb+9VGt/fGFNHi1MT5YlEmhzken0VSVJvZfkCt3z2gPTpkzOexV8gky2WSbA4LghUn0rk9n/YMfNSl1Lk9d6aLl8skN4iFNCR6w5TD5989oPtCrt41oC0TcB/MlS6XSdg0DII1WdVgsPypre8bxdB8ifCBXOmtaUnR5GmkbD7/l3L15i7lebNtZXba2kLZONlLCNZ4ae+g7s1zvWeNltW56WsKMmJtitNism5ql2+Tq29NS3qmJLs8gQvBinUdGTK81NjVY3OsL866PyeNi8euP0XjdL97vv+Djv6bUhJfKM8p5nMgWLGoDov9uTPnT+rMT5dk/SI/nYlhk2UK+Na53r93Ku7KTHmpIi+RoEOwYkU2n//Vpq7NnYqH8zOeLc3m4ZPP66t0uDY0dOwa0G4oy320IANDEAjWBGv3gO7xk61FfPZb1UU53Mm9mK/TmR4/2UpDkb/OLJ3sE69JDJbD5//lqbbvlNqN1YV3Z6bExwjiJal3WnvfbO1dX5z1dEkWOmlN12QFq81sW3nkbBqL8WFNWRIjTuYll97dqqNnU5jE5prySXp3kzK64R89Awt21y3NEH+9oDL+qAIAFPE5R2+ZXcDjVH137IdBPbRY4y67z/9Efet+tWHL9eXXJyeAeNfnvQNP1retK8p8tjR7cg2LkwmsQad76YEzYiZ9c02ZiKCDqaHzFvu9RxqzuayPa8pZk2cjaNIMhedMtnm7a6tFvC/nV04dqgAABTz2wZtn+Ulq8b56jdMNwYrwOnzR3pOPF2ZumllCQ6ZcmBOHhv1r3vSKBO7CvSf77U44FEZGR4eMKw6d2VhVuCo7DUxtvdrUtaVbtXNhdR6PDcG6Jh3WGH52qOGvs0qXZogBFACvt3R/0KHYt2hGjHuDY3ooPKkz/exww19mFkOqhvWr0pzVeem37KuXx/aYGLsWq9lkvXlv/ZvVhfdkpUKertDzDR3fKjQHb54Zs+uYGAVr0Om+YVftuqLMtYUyiNFIUQCsqW3psNi/X3gdA0PhUAjC9IIuPXDmjvRkSFVQewDAphklTAxbfaKZgnOsMPVEfauYSf9DVSEEKIRwFPlsbkWT0fqXtj4I1tW1pVu1X23YXFOGITD98yoS0GmfzZ32u+buWq0JghVKnRb7M6fbP5xdNqV869eiUgH3t9PzVx09a3B74eQ9sFx+ct7u2hUyydMl2ZCYUemBY00Wr++L+ZUItFiBp1YMYn1xFgRltPrTjOIOi/3ddjkcCsHICOPvlNoPa8pQOLUavXg4bcucaa80dXVbHRCsy/wLT9a3bqwujMuovehoupC3Oi/9sbpzFARrWK80deXz2HETtz5R2lCWo7S7PusZgGABAEC31bG5U/FmdREk4xrFomEbqwufbzhv8fogWOCpU+0P52fkclmQjGvXbWlJFULeW629Ux2swxrDKb35mVLoX4iYXqsseLddPuBwTWmwftvU/VRJFh+HFSsjpmI+5yfp4o3neqduDdJ9g/ouq/3h/MpJ9+X5nEMeW4/H2uOx9vkcKr/b6PdaAEUBAFAaGyMSaCwJzkwlBMWMhBKMEEb58l4oz5nx3fFfFmelsxlT0fN+y776JdJJE8JA+ux2zVH7wAGb+oDPMRj+G+m8HE7qIk7qTazEaoBEaYh4pLaFh9M2TtxG/oSB1WCw3PbDqc6l8zixntJE2TXHTN2f2lT7KNJzLSeiczIT8v6bn/UzFOdEIWlszvcnzt85T0jgUwusB441pbEYv52eH8tI2VR7dS3vuEznIjmrxTmiorXC/IcQjBjXq7/zwOm5YuFEbZFNDFg6tyf/q8NNd8yJ2XLCblOr+vQGp+7UOJ0fZ0vF01/ipC0ev1vYM6BbV9967o65E7JLNjGT963dqvkSYWxSRVE+Xcvbhrb3KerqbkaUxsHZUpyTTmMkAQAo0u91KDyWbp9TE/qNXrtSeXS1IHeVuOJFBBuX53BTioikwAG1YWGKaKqA9XG3KjYHQb9Lpzz2cGhDhaA4O2UBWzyXLZ5D5+UE5sbWb1F8Z+re6rUrQ5zK1LXVpTsjnbflApeRFYog9+ekfdStnBCwJmAoPKO33HHgdO+y+TgaW4EMPsdg/6F7PJbuoL9CZnJC7n/zs++mMRLDs35+c9+X2uY/+JxDoSb13OyM+Z/TWJHfKlXYXdO+Pdq3fH70qxxOAFgvNHSYPd5NM0sCvtpjczQaLCaPjwqUQXBfTlo4KfYqh2vXgG7k3+8P/nafUy3fv8Jr6w9MCEoICh4VF69BaaPeeiK9Vs2Z35j7vgg55UrPWPAvnC298N8Dan2PLXDaYJWQVyHkhf/pc3fVri2U3RX1Df4JGAq396vfDUIVAICFYb840XJpU6RLxaZh4TyjP7fL/xwoxSCJwO9ID5D76vcYFQfvDUaVhVP+B8avPiutQVF0TMtAbsrMt5mJVerTGwDlDzLlUigO3iO76SuMEAEApgt52+Tqj7uUVKDSWadurwl/Pr5CJvmyXx19sKK9pdNqthnc3rnJQZ3REibxaH5GsFf/FEZGiockg4WOfNSlCmSOyIETa92WzoBv0QtufMj/dEWShI5e07MS5Nwrvf6DEPN0j61P0/DKxSwJ/L2ZJfsWzyjks0cW+9verwn/c+9IF+8f1Lv9ZJyDtWdAtzBFFHp29VRJFp9OC+ZWPam7SkbKN4ohnTuwJ3PPoG5ktRZj58d29ZGAxysFN99ju09h9zwcnPXwxUlbnDH/c5QW2DvKFFUmT3vh0r/UJCXU3lrzfFkOcTnTv2/uJsOewGRxmBImcVxrjHOw9g7oFqcmXi2rCX+yKKhb793z/aHf/lGXMkTvpK2XGzOvXaVteiOwK4tTtM61csjlvSsrJTlCoa3MxKrUmk0AuXKzgZ91V8aN/6Yxk6/4O4GhL5bn1t1ec6mNbzPbvuxXh/+hi1MT9wSaccYPWF6SqtWZ5ouvvvpdWygL9l1+1a8eDF5/rNfmPKgxhDjzpz2qS3/uunPvkP4A02QKwTbQnu2xuS5cTAQfAiflRnHFr/9/RYIR4ukvpczYiKD0ELXXdi+67oNZpcP7M68194RvtOaLhUeG4tpinTVauDgtnM5EbBr2XFlOMDr/3qkI7iFThn7ifTbnYc2PT9lj7bX0bQ942DHxL/fpvACABRJRmSDCJdcT8h9IyLsfAEDnZmXe9E1C/oPh5NTfl5PWuGTOhcpYo5ppXZ+c0GS02IKsh+IBrFqtaXaSIMyDH8pND1YC6sMupYckA3ZM3dKtuuqZt/T8eIype2tA9zqJcd42lg7bzvF4FOLpL4mnv5S5eCchKBrV1vJwHk74My0RQc/ksE7rzXELVqPRUi3ig7BrE7w8LQ8EaW8U8Pf6vUqrDqNK5w6Fxuz1UX63uffLgAfUJa7ptXsAAPk89i2piePyLBAsIf9BlDaKwnwWr2/18eZhmEZltKpF/AaDJW7BajZaS0czrCyTSSpFgZ2BAZMzQ0zbweUtLb6Qq+2ao35P4JnHP13lF/7xWEFG7OQ5Pn26/Ypia+EbrRIBp8VkjU+wfBR13mwvE3BGVazndxUFAV86pTfXXe53UDpc4a99tnSr7OqDAV+ysQuPGTwAgAQ6vjJmqp5+r9KOHOXDN1olAk6L0RafYPXZnASGpo4yomG+RLgoJTEco7WlW+UPe6F0UmfSa04HRpZ1+4XzPJyfHiMNdk0e79qTrQFfCtNoFfI4nVY7Fa9gja1T7avT8wKOR18rNMN+B5KiPglj2n7pfBazdQR8qRVkAwAIFH00Ek7RiOip0+3Bsm7CNFpSNsPjJ7UuTxyCJbc7ZeyxgDUtgfdTmSSg3+FvF/0O+wb1oyqAnkxHgsUZn/dyAQA/z0oVM4lYoOo7lfYfIZObwzFaNARJYzHkNmccgqVyuKRjTRp5uSKPCLRV97cOhctPAgA2hzdtHxafFtSpo3UDBIDHi2SxMQj61gUZBEdrtDLYTIXDGYfRDTqXRzJWGyBjM1fnpb97Xj4yxHl7v3qhRLRTNXRFsrkjpD+QhwZ91ewjb0lLKopEh2afS2dT7RnDGzE6HwDATlmw/lS3KozU0983dy/LEIdewIoYuC6KxdmiB5be7S0WjP3b+lVZ9pYelXVEVYL3O/p7rA4vedlY8EZlwR/b+kLU9GFjQcGyePzrijIjcsteu1x96ldjfnt71e7PegfC7G+4vV+zItCEYViJBN3gjsc5lsnjFdLHnoqUSNCfCPR91+vMb7f2gcv3sO/NTn08JBweMuiPu1jAmieOdorpSLkZGU81D4HRdKwIPdNKoOPRLCeJRrMS5DV2ln+8KDPgzrTTf5n5WZmdysSwVdmpITrCu4KD9XJxIogBbeY+qxpN/YVzJtvXilAzLSaGRjMqK3pguUmSfm2l7jk07PkgO9OX6sFcKQCAiWFrCoL6C1xUUOZm8Sa+BlB/wm2b1aOej77W3BPCZBEY6ibjESwvSdKvOXviwdz0rJDOsDnJCcPz7jX56cE6R1rIoDfutU5wOQ0KJV723u0bfS5Ci8m6I/jykI5G1WLRotyoA1xz1fwXy3MfPN4c7IBf5KVf6gW9Lzvt/Y4AgYE9di+gcYEvwPaZfegEN31JZB4ukSTIuSfkEyH9XisAwD54iPT9uOXybeLzZwbcwW5/dV76X4OHOr7W0v2TDHGwny8SxX3P6IFFR1FPJEzxXZkpf2zrazIGYCKJQf/J5bkS/1sk+1unYuRWj93n14rmJOm/H3kSx9CJSN0yzsmQVL9+1cP8bn3Xjut+XOKwy97SZgAQeDhek5/xakX+f5RDCnvg6VeT0fqtQhMwYcRNkgSKxuFQSGCoJxKmGEWQYN1Q7s9JIy6fxmVzWLdLkwMe3EifEXjBaOlymzuiacityt0Xw8KQt4lfBiv0mEDHnyvLITA09ETzd83dAUcGt58ksHgEi4Vh9ggFMc4TC0dm96II8mBueoC1ZJBIvePeoGUEzb3/jCZYlv4dF/7RkPzIt0NBlw4vVeQl0HEAwMrstBAdVpuM1v8ohwKWpmbGJVhCAtdHzo/yakU+MqJUQcB5/fXJCVWBogv36fweVmbAk5u6/+l3RSn7wDF04sLg68GTXjbPDnZYLpd1YbV7YePvhZBG67VARkvv9kSzkUz0wBIRuMHjjWBZ8ysczavz0oMdHNBo2Xz+I9x7gtRYs+la/xSd9czQ2d9f+NfWhBfl9qCe8V9Py700h3uFTBLCaDUYLDtV2iv+aHB7RVGslRVNsOiRDdt4pSJ/eDYqZTFuS0sKEYkasGjih5YiKkgGqbFrawRn8SBoUZBPXYazAAAFb+EHalaITkzLMy77FWEI8nRJVsjirl3UlZvrnvgEK53NUES0jXEmh/lQ3o+jw0N50hBt6GgIEjC4qs3qqk9eG8wRMFj35FWrEV2LnPozmoaXAQAAY/+Wuu+K7c5LNVeccFJn7rY6Lp3X/zwrNYRLr9Fg2T1wmdGS25yyMcXDgRgvCnJYY1hX39qwZA6IaAG3kh1HnH5/553zQodPmTy+vK8OjkyBmiZgfeJ6hPIFDtslBMUZN/4bw3kg0v68Lou9tuWLPheioESNTk6z2RW+10bKYmRxmdkcVpfVcUCtB8ETKI7cMgtc3E8T/WufasUCAR2PNz9WJocpt7lIiopgekIiQX+qJOus0XrVoDwBnXZfTtp7I1yLLWYnUfWCq/E5EKSuX/8Py6Q3fIKzrjX4vd/uPKO3nNKbzxgsZ/Rms9cHwPDoNoo9QQ9J9tgcPTbHD0Af+shTevOei3nn/XYnl4ZFjaqogpXOZuIo0mtz5kS0CcXaQpncFtYX8z+FshMjOpHOThJkFixS6Q5bld8HZsvcId93Z8qMt9iSG0Z1YUaPt05nqteZz+gtpw3maIYFAwCK+BwOjp3Smy+A1Wa2FQk4IC7LGCEAFPE550zWyILFxLCRJVkCKpvDOn5r4PV8ysy3PdZet7kdBC6dpVEcWiXIvjuxdP3I8gqXFoZot9jrtKZanalOa+qwjDF5gU+nydhMGYcpYzMlTCKRoIsIPJGgExjKoWE0FKUhyPBOotXrM3m8Ro9X5/YOOFx9Nqfc7uy02HVuzxKp9N7s1IvbiLbSSOdzx9BeYamA02yyBdxwmFihNHb6vC3yH5YFr+xImXo+t/TvEOSsFOTcS+dmDSeRntSZ63SmOq3ppM5kHn13JA4NK+XRCglXhbSwiM8rFXAjUkBb43Q3maw7+jXLZBIpi9Fist6QLIxbsKpE/B2KCKyzmoxWFAFFfE4EG5LTmJKMBf9WHF4VolQk6XcPKQ/UGV19wmVnHfgZveW8xU6OfvUjZuBzeJ7ZeG+Bu15qO4HYPCnFb/FkmRF81GImsYhJDGfO1evMUa7LHVWwZiUJnms4f+3z97IE7lf96ifq2zAEuU7En5HIrxbxU6+5BjPOlsoWfjVQ+7h98CAAAEHpDlaekjGtD8vuBak9Xl6nA/RZXKSZAgPa0Z48iaBdz/dWIR3TPbVptuPA8OO2KcYQpdV8wkqaAcYz8c7g9pYncOO2BikFQNq2/XsXzSiJ0ETysMaw6bz8O6WWpCgeTsvkMGUcZiabmcVhyThMIR3n4BgXp/FxGhenXWHe7D6/lyTtPv+Qy6NxuXUu75DLrXa6dW6PxmpQe1Cl03uNjf+SGfhsHlWNdVe4D0mtxwBFjijFtkhS/Ua4pXLHqs97Bz7uVu2+6bq4tVgIAHPFwgNqfaTAukEsvEEs7Lc7t8nVX8jVjQZLwHAacDF1BwVgvKv5pDDoNQlINa6scB1PMe+lDO5g7U+SKl7gpt0chce+X62PfhR/tKsmf9il3NGv+ebGqvE4eZfV8YV8cLtc0xzdAhiZbGIG13sdrpjmqU02HaT8rtA9m0SFj/FkSxGUFp1RInv7wW3zpodf52dSgqV0uMq+OaJacSNrPMsiDLk8tVrjMa2pVmtqMJhD7JaMQQwMzePQcwl3Ia7N83cWuOpYttarhsdidAEnbRE/62espBkAINEsdnf7D6f7l8+PctmcaJfjlrIY+Tz27gHd0oxxdDokM+h3pIsv+DWcfn+L0dZrc/TZnH12Z5/N2WdzGD0+U8hQCxRBEuh4Ap2WxKBLWQwpmyllMXK4rFwW4Kn+6dLVeSydXsPA1VaaYkJQzBRVspJnsRKrR5YejYK+7h+6NS0x+sWYJqCBwMZzPY0G6z/mTptw95WHJB0+v83n95Ckl6QuFNxm0zACQ8Np+kr53X63wefW+T1mQHpJnwMAgNCYGM5H6TycmRKF9nFXVcW3R9+oKrw5NTH+Gwgsl0neaOmx+fwT3qmQjqJ0OjrmHTQEI2islPFoVRIpNRmtQy7PAolwSvSEzuawSgXc7XI1gBpnbe1RLZdda+uDydRs/IFc6Wjrw0CNVm4/+Xnv4HBA85QAa4VM0m62Rbkq5lTT1wqNlMWYLuRNIbDYNGxldtqmQAVqoSKlv7TL1xSkT9SnoxP1wf9bJNsmV4dTPRsKjGmzS2F33p2ZOuXAkrGZt6QmjaylNnVEjqej553WvscKZAwMnXJgAQCeK8v+oEMR5dDK2NH4OS3P6C0ndMZH8tMn8u4m8LNLBdybUkTvhNGCEGpU+s3ZjieLsqIZ4R5bYAEAXizP/XunYlQVxqBC65DG0GCwPlYwwbXEJxisIj7nrsyUFxo6IBARkZ+injnd/utpuVycNqXBAgD8ZlrurgFt3dX6pkKFo81dSpICE+UUjS2wEgn6hrLcx0+2Rja4ZQpqyOV56Wznm9WFtBhoLIXGwhN5rCCDiWF/bOuFcFyL1p9qWyJNjoWSz7ECFoogf55RvPFcb5vZBvkYm75VDh3WGF6vLIiR60Fj5DrKE7jri7NWHT3riG6H2fiQwu5aU9vy3qzShAl1McQiWACAp0uyUpjE+lPtEBQwykaQ9x87uyo77fbghZymNFgogmyuKd89cJVmV1BX6MWGDg9JvVKRF1NXhcbU1SQx6J/MKV9/qq3dbIfEhKNdA9pPulWfzpk2IdF8kwYsAMDcZOG6osyVRxutXh/kJrR6bI6Hjjd/MLs0M4oV1SYrWACAZ0uzs7mslUfP+ijo2QIhyiQtPXDm4byM/5Imx+DlobG57f9xTbne7X3iaj0gwRQOO77rUGOlkPfrabmxeYVobF4Wi4Ztn195UGPYALcRQYCexauOnsVQ8P6sUiRWLxKN2ceXzKDvXFj9r77B11u6IUzgkvDA1SeaNS7PtnmVBBa7Xx8ayw8xg83cubD6gw7F75shWz/aqgeON58323csqJzwrEwQa5nQYPTlnW77of7ODMnvpucjU5gqD0ned7RJ6XB9s6BKSOAxfrWTACwAgMLuuu2H+prkhE0zSnAUmZprwLsONWIo2DYv1m3VZALrwpP96aEGHEU+nztdQKdNKap6bc6lB06XCLgf1pQxMHRSXDM6WR5uAh3/z43VIoJ+w+7aENXV4k87Vdq5u2qXySSfzp02WaiaTBYLXCwj9m67/NWmrhfLc9cG6RcH4mh3+fXm7k3n5e/NLFl2eS8dCBYYp/SmlUcbyxN4788qjddhUelw3Xf0rJskP51TkRV7OzbxMxReqkoR7/its0lAzd11osFgAfEYtTdz5/HrEgUHF8+ajFRNVot16bD4SlPX6rz0DWU5rMmwVgJhxK2vP9V2SGN4b2bJkpjcBIx/sMDFHf61da1ym3NjdeFtsRTpBkafubW5S/mbxs4l0uQ3qgpiJxZ0ioJ1wXR91jPwYmNHqYD7RlVBEZ8z6W7hoNrwzOl2ElBvVRfFSDYEBAsMt+LdeK7nvXb5TzLEz5flZHNYk+Ky63XmV5o6GwzWF8tzHspLj4XMLQhWAA063X9o6blQInFdUWZxDFuvI0OGd1r7TmhN64pk/1Mgm/DcZQgWCGcL6M/tfZ90q2qSBI8VyG5KEaExYwlcfnKHQvOXdrnS4Xo0P+OR/Iy49JjEJ1jgx3a93r93Kj/sUpAUuD8n7Z6s1IkN4W0yWrf2qP7RM5DBZj6Sn35PViqBofH68OMZLHAxgGm/2vBRl/J7lbZEwFkhkyyRJke2GWfohUWT0fJ1/9CX/Wqdy7NcJnkgR1op4oF4V/yDNSyr17dTpf2yX71/UC9hEotTExeIRbOSBEkMesQ/S253Hh8y7lfr9w7qfSR1a1ricplkoSRx6oRmTCGwwCUB48e1xj0DuiNDxrMGSzaXVSnklSZwSwScQh5HymaMdmnm9pNyu7PVZDtntrWYrCd1ZpPHWyXkz5cIF6cmVgp5KDLlQn2mIljg8q6Fp/XmMwZLi8naYrR1WOxekkxjMdLZDBFBT2LQ+ThNQMcRBBAoSgHgIUkfSVm8Pr3bY3B7dW5Pn82pdrp5OK2AzykTcEoE3CoRb7qQPzXjxiBYIEQ3ZbndqXK4tW6Pwe3Ru71Onx8AYPL6MATh0jAAAAeniQhcRNCTCHo6myHjMCe7oxyCBQVgdAMUBAsKCoIFBcGCgmBBQUGwoCBYUBAsKCgIFhQECwqCBQUFwYKCYEFBsKCgIFhQECwoCBYUFAQLCoIFBcGCgoJgQUGwoCBYUFAQLCgIFhQECwoKggUFwYKCYEFBQbCgIFhQECwoKAgWFAQLKm71fz1GusHK2XWWAAAAAElFTkSuQmCC" alt="Welcome Golfo Aranci" style="width:100%;height:100%;object-fit:cover;" />
       </div>
       <div class="logo-text">Welcome<small>Golfo Aranci</small></div>
     </div>
@@ -1217,6 +1323,28 @@ html, body {
   <div class="nav-item" onclick="goTo('profilo')"><svg class="nav-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="nav-label" data-i18n="nav-profilo">Profilo</div></div>
 </div>
 
+<!-- ═══ CHAT ASSISTENTE (bottone flottante + pannello) ═══ -->
+<div id="wga-chat-fab" onclick="wgaChatToggle()">
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+</div>
+
+<div id="wga-chat-panel">
+  <div class="wga-chat-head">
+    <div class="wga-chat-head-left">
+      <div id="wga-chat-avatar" class="wga-chat-avatar">K</div>
+      <div class="wga-chat-head-title" data-i18n="chat-header">Kevin</div>
+    </div>
+    <div class="wga-chat-close" onclick="wgaChatToggle()">✕</div>
+  </div>
+  <div id="wga-chat-messages" class="wga-chat-messages"></div>
+  <div class="wga-chat-input-row">
+    <input id="wga-chat-input" type="text" data-i18n-placeholder="chat-placeholder" placeholder="Scrivi un messaggio..." onkeydown="if(event.key==='Enter'){wgaChatSend();}">
+    <button onclick="wgaChatSend()" aria-label="Invia">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0a2a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
 </div>
 
 <script>
@@ -1255,7 +1383,8 @@ const WGA_TRADUZIONI = {
     'accedi-btn':'Iscriviti per offerte e avvisi','logout-btn':'Logout',
     'isc-title':'Resta aggiornato','isc-sub':'Offerte e avvisi da Golfo Aranci','isc-body':'Lascia la tua email per ricevere offerte speciali e avvisi importanti su Golfo Aranci.','isc-email-label':'Email','isc-email-placeholder':'mario.rossi@email.com','isc-invia-btn':'Iscrivimi','isc-privacy':'La tua email sarà usata solo per offerte e comunicazioni su Golfo Aranci.','isc-privacy-link':'Leggi l\'informativa sulla privacy','privacy-link':'Informativa sulla privacy','isc-email-invalida':'Inserisci un indirizzo email valido.','isc-errore':'Errore di rete, riprova più tardi.','isc-iscritto-come':'Iscritto:','isc-consenso':'Acconsento a ricevere comunicazioni via email (offerte e avvisi) su Golfo Aranci, come descritto nella <a href="https://welcomegolfoaranci.app/privacy-policy.html" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:underline;">informativa sulla privacy</a>.','isc-consenso-mancante':'Devi accettare per iscriverti.','isc-annulla':'Annulla iscrizione','isc-annulla-conferma':'Vuoi annullare l\'iscrizione alla newsletter?','isc-annulla-ok':'Iscrizione annullata.',
     'detail-chisiamo':'Chi siamo','detail-caratteristiche':'Caratteristiche','detail-contatti':'Contatti','detail-condividi':'Condividi','detail-apri-maps':'Apri in Google Maps',
-    'nav-home':'Home','nav-spiagge':'Spiagge','nav-servizi':'Servizi','nav-dormire':'Dormire','nav-profilo':'Profilo'
+    'nav-home':'Home','nav-spiagge':'Spiagge','nav-servizi':'Servizi','nav-dormire':'Dormire','nav-profilo':'Profilo',
+    'chat-header':'Kevin','chat-placeholder':'Scrivi un messaggio...','chat-intro':'Ciao, sono Kevin! 👋 Chiedimi spiagge, locali, eventi o orari a Golfo Aranci.','chat-error':'Qualcosa è andato storto, riprova tra poco.','chat-typing':'Kevin sta scrivendo…'
   },
   en: {
     'hero-label':'Welcome to','hero-title':'Explore<br><em>Golfo Aranci</em>','hero-sub':'Discover the most authentic Sardinia',
@@ -1290,7 +1419,8 @@ const WGA_TRADUZIONI = {
     'accedi-btn':'Sign up for offers and news','logout-btn':'Logout',
     'isc-title':'Stay updated','isc-sub':'Offers and news from Golfo Aranci','isc-body':'Leave your email to receive special offers and important news about Golfo Aranci.','isc-email-label':'Email','isc-email-placeholder':'mario.rossi@email.com','isc-invia-btn':'Sign me up','isc-privacy':'Your email will only be used for offers and communications about Golfo Aranci.','isc-privacy-link':'Read our privacy policy','privacy-link':'Privacy policy','isc-email-invalida':'Please enter a valid email address.','isc-errore':'Network error, please try again later.','isc-iscritto-come':'Subscribed:','isc-consenso':'I agree to receive email communications (offers and news) about Golfo Aranci, as described in the <a href="https://welcomegolfoaranci.app/privacy-policy.html" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:underline;">privacy policy</a>.','isc-consenso-mancante':'You must agree to subscribe.','isc-annulla':'Unsubscribe','isc-annulla-conferma':'Do you want to unsubscribe from the newsletter?','isc-annulla-ok':'Unsubscribed.',
     'detail-chisiamo':'About','detail-caratteristiche':'Features','detail-contatti':'Contact','detail-condividi':'Share','detail-apri-maps':'Open in Google Maps',
-    'nav-home':'Home','nav-spiagge':'Beaches','nav-servizi':'Services','nav-dormire':'Sleep','nav-profilo':'Profile'
+    'nav-home':'Home','nav-spiagge':'Beaches','nav-servizi':'Services','nav-dormire':'Sleep','nav-profilo':'Profile',
+    'chat-header':'Kevin','chat-placeholder':'Type a message...','chat-intro':'Hi, I\'m Kevin! 👋 Ask me about beaches, places, events or opening hours in Golfo Aranci.','chat-error':'Something went wrong, please try again shortly.','chat-typing':'Kevin is typing…'
   },
   fr: {
     'hero-label':'Bienvenue à','hero-title':'Explore<br><em>Golfo Aranci</em>','hero-sub':'Découvrez la Sardaigne la plus authentique',
@@ -1325,7 +1455,8 @@ const WGA_TRADUZIONI = {
     'accedi-btn':'Inscrivez-vous pour les offres','logout-btn':'Déconnexion',
     'isc-title':'Restez informé','isc-sub':'Offres et avis de Golfo Aranci','isc-body':'Laissez votre email pour recevoir des offres spéciales et des avis importants sur Golfo Aranci.','isc-email-label':'Email','isc-email-placeholder':'mario.rossi@email.com','isc-invia-btn':'M’inscrire','isc-privacy':'Votre email ne sera utilisé que pour des offres et communications sur Golfo Aranci.','isc-privacy-link':'Lire la politique de confidentialité','privacy-link':'Politique de confidentialité','isc-email-invalida':'Veuillez saisir une adresse email valide.','isc-errore':'Erreur réseau, réessayez plus tard.','isc-iscritto-come':'Inscrit :','isc-consenso':'J’accepte de recevoir des communications par email (offres et avis) sur Golfo Aranci, comme décrit dans la <a href="https://welcomegolfoaranci.app/privacy-policy.html" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:underline;">politique de confidentialité</a>.','isc-consenso-mancante':'Vous devez accepter pour vous inscrire.','isc-annulla':'Se désinscrire','isc-annulla-conferma':'Voulez-vous vous désinscrire de la newsletter ?','isc-annulla-ok':'Désinscription effectuée.',
     'detail-chisiamo':'À propos','detail-caratteristiche':'Caractéristiques','detail-contatti':'Contact','detail-condividi':'Partager','detail-apri-maps':'Ouvrir dans Google Maps',
-    'nav-home':'Accueil','nav-spiagge':'Plages','nav-servizi':'Services','nav-dormire':'Dormir','nav-profilo':'Profil'
+    'nav-home':'Accueil','nav-spiagge':'Plages','nav-servizi':'Services','nav-dormire':'Dormir','nav-profilo':'Profil',
+    'chat-header':'Kevin','chat-placeholder':'Écrivez un message...','chat-intro':'Salut, je suis Kevin ! 👋 Demandez-moi des plages, des lieux, des événements ou des horaires à Golfo Aranci.','chat-error':'Une erreur s\'est produite, réessayez bientôt.','chat-typing':'Kevin est en train d\'écrire…'
   },
   de: {
     'hero-label':'Willkommen in','hero-title':'Explore<br><em>Golfo Aranci</em>','hero-sub':'Entdecken Sie das authentischste Sardinien',
@@ -1360,7 +1491,8 @@ const WGA_TRADUZIONI = {
     'accedi-btn':'Für Angebote anmelden','logout-btn':'Abmelden',
     'isc-title':'Bleib informiert','isc-sub':'Angebote und Neuigkeiten aus Golfo Aranci','isc-body':'Hinterlasse deine E-Mail, um besondere Angebote und wichtige Neuigkeiten über Golfo Aranci zu erhalten.','isc-email-label':'E-Mail','isc-email-placeholder':'mario.rossi@email.com','isc-invia-btn':'Anmelden','isc-privacy':'Deine E-Mail wird nur für Angebote und Mitteilungen über Golfo Aranci verwendet.','isc-privacy-link':'Datenschutzerklärung lesen','privacy-link':'Datenschutzerklärung','isc-email-invalida':'Bitte gib eine gültige E-Mail-Adresse ein.','isc-errore':'Netzwerkfehler, bitte später erneut versuchen.','isc-iscritto-come':'Angemeldet:','isc-consenso':'Ich stimme zu, E-Mail-Mitteilungen (Angebote und Neuigkeiten) über Golfo Aranci zu erhalten, wie in der <a href="https://welcomegolfoaranci.app/privacy-policy.html" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:underline;">Datenschutzerklärung</a> beschrieben.','isc-consenso-mancante':'Du musst zustimmen, um dich anzumelden.','isc-annulla':'Abmelden','isc-annulla-conferma':'Möchtest du dich vom Newsletter abmelden?','isc-annulla-ok':'Abmeldung durchgeführt.',
     'detail-chisiamo':'Über uns','detail-caratteristiche':'Merkmale','detail-contatti':'Kontakt','detail-condividi':'Teilen','detail-apri-maps':'In Google Maps öffnen',
-    'nav-home':'Startseite','nav-spiagge':'Strände','nav-servizi':'Services','nav-dormire':'Schlafen','nav-profilo':'Profil'
+    'nav-home':'Startseite','nav-spiagge':'Strände','nav-servizi':'Services','nav-dormire':'Schlafen','nav-profilo':'Profil',
+    'chat-header':'Kevin','chat-placeholder':'Nachricht schreiben...','chat-intro':'Hallo, ich bin Kevin! 👋 Frag mich nach Stränden, Lokalen, Veranstaltungen oder Öffnungszeiten in Golfo Aranci.','chat-error':'Etwas ist schiefgelaufen, versuche es bald erneut.','chat-typing':'Kevin schreibt…'
   }
 };
 
@@ -1644,5 +1776,6 @@ document.addEventListener("deviceready", function(){
 </script>
 <script src="activities.js"></script>
 <script src="notifications.js"></script>
+<script src="chatbot.js"></script>
 </body>
 </html>
