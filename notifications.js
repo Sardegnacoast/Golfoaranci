@@ -56,8 +56,19 @@ function initNotifToggle() {
   if (wgaIsNativeApp() && window.OneSignal && OneSignal.User && OneSignal.User.pushSubscription) {
     try {
       toggle.checked = !!OneSignal.User.pushSubscription.optedIn;
+      localStorage.setItem(WGA_NOTIF_KEY, toggle.checked ? '1' : '0');
+      /* Tiene l'interruttore sincronizzato se lo stato reale cambia dopo
+         (es. l'utente nega il permesso di sistema dopo aver attivato il toggle). */
+      OneSignal.User.pushSubscription.addEventListener('change', function (state) {
+        const t = document.getElementById('notif-toggle');
+        const opted = !!(state && state.current && state.current.optedIn);
+        if (t) t.checked = opted;
+        localStorage.setItem(WGA_NOTIF_KEY, opted ? '1' : '0');
+      });
       return;
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[WGA] initNotifToggle OneSignal fallito:', e);
+    }
   }
   toggle.checked = wgaNotifEnabled();
 }
@@ -67,21 +78,38 @@ function toggleNotifications(enabled) {
   /* App nativa: usa OneSignal (già collegato alle push reali), non l'API
      browser "Notification" che dentro il WebView non esiste mai. */
   if (wgaIsNativeApp()) {
-    if (!window.OneSignal) {
-      const t = document.getElementById('notif-toggle'); if (t) t.checked = wgaNotifEnabled();
+    /* Salva subito la preferenza scelta dall'utente e lascia l'interruttore
+       così com'è: prima il bug faceva scattare indietro il toggle, senza
+       nessun avviso, ogni volta che OneSignal non era ancora pronto
+       (es. subito dopo l'apertura dell'app, prima che "deviceready" avesse
+       finito di inizializzarlo). */
+    localStorage.setItem(WGA_NOTIF_KEY, enabled ? '1' : '0');
+    if (!window.OneSignal || !OneSignal.User || !OneSignal.User.pushSubscription || !OneSignal.Notifications) {
+      console.warn('[WGA] OneSignal non ancora pronto: preferenza salvata, verra\' applicata al prossimo avvio.');
       return;
     }
-    try {
-      if (enabled) {
-        OneSignal.User.pushSubscription.optIn();
-        localStorage.setItem(WGA_NOTIF_KEY, '1');
-      } else {
-        OneSignal.User.pushSubscription.optOut();
-        localStorage.setItem(WGA_NOTIF_KEY, '0');
-      }
-    } catch (e) {
-      const t = document.getElementById('notif-toggle'); if (t) t.checked = wgaNotifEnabled();
+    if (!enabled) {
+      try { OneSignal.User.pushSubscription.optOut(); } catch (e) { console.warn('[WGA] OneSignal optOut fallito:', e); }
+      return;
     }
+    /* Attivazione: NON basta pushSubscription.optIn() da solo. Se il permesso di
+       sistema (iOS/Android) e' gia' stato negato in passato, optIn() non fa
+       assolutamente nulla (nessun popup, nessun errore) e l'interruttore torna
+       OFF in silenzio non appena arriva l'evento 'change' di OneSignal -- da qui
+       il bug "il tasto non fa nulla". requestPermission(true) gestisce anche il
+       caso "permesso gia' negato": con fallbackToSettings=true mostra un alert
+       che rimanda l'utente alle Impostazioni di sistema dell'app per abilitarlo
+       manualmente, invece di fallire in silenzio. */
+    OneSignal.Notifications.requestPermission(true).then(function (granted) {
+      if (granted) {
+        try { OneSignal.User.pushSubscription.optIn(); } catch (e) { console.warn('[WGA] OneSignal optIn fallito:', e); }
+      } else {
+        localStorage.setItem(WGA_NOTIF_KEY, '0');
+        const t = document.getElementById('notif-toggle'); if (t) t.checked = false;
+      }
+    }).catch(function (e) {
+      console.warn('[WGA] OneSignal requestPermission fallito:', e);
+    });
     return;
   }
 
